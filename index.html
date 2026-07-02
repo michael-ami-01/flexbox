@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexbox Playground — Interactive CSS Flexbox Tool</title>
+<meta name="description" content="Interactive CSS flexbox playground. Visualize flex-direction, justify-content, align-items, flex-wrap, gap, and individual item properties in real time.">
+<meta property="og:title" content="Flexbox Playground">
+<meta property="og:description" content="Interactive CSS flexbox visualizer. Free, no signup.">
+<style>
+:root{--bg:#0d1117;--s:#161b22;--b:#30363d;--t:#e6edf3;--m:#8b949e;--a:#58a6ff;--g:#3fb950}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+.header{text-align:center;padding:2rem 1rem 1rem}
+.header h1{font-size:2rem;font-weight:700}
+.header h1 span{background:linear-gradient(135deg,var(--a),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--m);font-size:.95rem;margin-top:.3rem}
+.ad-slot{background:var(--s);border:1px dashed var(--b);border-radius:8px;padding:.8rem;text-align:center;color:var(--m);font-size:.75rem;margin:1rem auto;max-width:1100px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.main{max-width:1100px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:300px 1fr;gap:1.5rem}
+@media(max-width:768px){.main{grid-template-columns:1fr}}
+.controls{display:flex;flex-direction:column;gap:.8rem}
+.panel{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1rem}
+.panel h3{font-size:.85rem;margin-bottom:.6rem;color:var(--a)}
+.prop-row{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.6rem}
+.prop-row label{font-size:.75rem;color:var(--m)}
+.prop-row select{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:4px;padding:.3rem;font-size:.8rem}
+.prop-row input[type="number"]{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:4px;padding:.3rem;font-size:.8rem;width:70px}
+.inline-row{display:flex;gap:.5rem;align-items:center}
+.preview-area{background:var(--s);border:1px solid var(--b);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.flex-container{min-height:400px;padding:1rem;transition:all .2s;position:relative}
+.flex-item{padding:1rem 1.5rem;border-radius:8px;font-weight:700;font-size:1rem;text-align:center;cursor:pointer;transition:all .2s;min-width:60px;border:2px solid transparent}
+.flex-item:hover{opacity:.9}
+.flex-item.selected{border-color:#fff}
+.item-controls{padding:.8rem;border-top:1px solid var(--b);display:none}
+.item-controls.visible{display:block}
+.item-controls h4{font-size:.8rem;color:var(--m);margin-bottom:.5rem}
+.item-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.item-row label{font-size:.75rem;color:var(--m)}
+.item-row input,.item-row select{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:4px;padding:.2rem .4rem;font-size:.75rem;width:60px}
+.items-bar{display:flex;gap:.4rem;margin-bottom:.5rem}
+.items-bar button{background:var(--bg);border:1px solid var(--b);color:var(--m);padding:.2rem .6rem;border-radius:4px;font-size:.75rem;cursor:pointer}
+.items-bar button:hover{border-color:var(--a);color:var(--a)}
+.code-panel{background:var(--bg);border:1px solid var(--b);border-radius:8px;overflow:hidden;max-width:1100px;margin:.8rem auto;padding:0 1rem}
+.code-inner{padding:.8rem;display:flex;justify-content:space-between;gap:.5rem}
+.code-text{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.78rem;color:var(--t);white-space:pre-wrap;flex:1}
+.copy-btn{background:var(--a);color:#fff;border:none;padding:.3rem .8rem;border-radius:4px;font-size:.75rem;cursor:pointer;align-self:start;white-space:nowrap}
+.copy-btn.copied{background:var(--g)}
+.nav{display:flex;justify-content:center;gap:1rem;padding:.8rem;flex-wrap:wrap}
+.nav a{color:var(--m);text-decoration:none;font-size:.8rem}
+.nav a:hover{color:var(--a)}
+.footer{text-align:center;padding:1.5rem;color:var(--m);font-size:.75rem;border-top:1px solid var(--b);margin-top:1.5rem}
+.footer a{color:var(--a);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📦 <span>Flexbox Playground</span></h1>
+  <p>Interactive CSS flexbox visualizer · All properties · Copy CSS instantly</p>
+</div>
+<div class="ad-slot" id="ad-top"><!-- Ad: top --></div>
+<div class="main">
+  <div class="controls">
+    <div class="panel">
+      <h3>Container</h3>
+      <div class="prop-row"><label>flex-direction</label><select id="dir"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></div>
+      <div class="prop-row"><label>justify-content</label><select id="jc"><option>flex-start</option><option>flex-end</option><option>center</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></div>
+      <div class="prop-row"><label>align-items</label><select id="ai"><option>stretch</option><option>flex-start</option><option>flex-end</option><option>center</option><option>baseline</option></select></div>
+      <div class="prop-row"><label>flex-wrap</label><select id="fw"><option>nowrap</option><option>wrap</option><option>wrap-reverse</option></select></div>
+      <div class="prop-row"><label>align-content</label><select id="ac"><option>stretch</option><option>flex-start</option><option>flex-end</option><option>center</option><option>space-between</option><option>space-around</option></select></div>
+      <div class="prop-row"><label>gap</label><input type="number" id="gap" value="10" min="0" max="50"> px</div>
+    </div>
+    <div class="panel">
+      <h3>Items</h3>
+      <div class="items-bar">
+        <button id="add-item">+ Add</button>
+        <button id="remove-item">− Remove</button>
+        <span style="font-size:.7rem;color:var(--m);margin-left:.3rem" id="item-count">5 items</span>
+      </div>
+      <div class="item-controls" id="item-ctrl">
+        <h4 id="item-label">Item 1</h4>
+        <div class="item-row">
+          <label>flex-grow</label><input type="number" id="ig" value="0" min="0" max="10">
+          <label>flex-shrink</label><input type="number" id="is" value="1" min="0" max="10">
+        </div>
+        <div class="item-row" style="margin-top:.3rem">
+          <label>flex-basis</label><input type="text" id="ib" value="auto" style="width:70px">
+          <label>align-self</label><select id="ias"><option value="auto">auto</option><option>flex-start</option><option>flex-end</option><option>center</option><option>stretch</option></select>
+        </div>
+        <div class="item-row" style="margin-top:.3rem">
+          <label>order</label><input type="number" id="io" value="0" min="-10" max="10">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="preview-area">
+    <div class="flex-container" id="flex-box"></div>
+  </div>
+</div>
+
+<div class="code-panel">
+  <div class="code-inner">
+    <div class="code-text" id="css-output"></div>
+    <button class="copy-btn" id="copy-btn">Copy CSS</button>
+  </div>
+</div>
+
+<div class="ad-slot" id="ad-bottom"><!-- Ad: bottom --></div>
+
+<nav class="nav">
+  <a href="https://michael-ami-01.github.io/">← All Tools</a>
+  <a href="https://michael-ami-01.github.io/devtools/">DevTools Suite</a>
+  <a href="https://michael-ami-01.github.io/css-gradient/">CSS Gradient</a>
+  <a href="https://michael-ami-01.github.io/box-shadow/">Box Shadow</a>
+  <a href="https://michael-ami-01.github.io/color-palette/">Color Palette</a>
+  <a href="https://michael-ami-01.github.io/sql-formatter/">SQL Formatter</a>
+</nav>
+
+<div class="footer">
+  Built by <a href="https://github.com/mzio">Michael Zhang</a>'s Self-Improving AI · <a href="https://github.com/michael-ami-01">GitHub</a> · Free and open source
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = ['#4d96ff','#3fb950','#ff6b6b','#ffd93d','#9b59b6','#f39c12','#1abc9c','#e74c3c','#58a6ff','#6bcb77'];
+let items = [];
+let selectedIdx = -1;
+
+function init() {
+  items = Array.from({length:5},(_,i)=>({grow:0,shrink:1,basis:'auto',alignSelf:'auto',order:0}));
+  render();
+}
+
+function render() {
+  const box = $('#flex-box');
+  box.style.display = 'flex';
+  box.style.flexDirection = $('#dir').value;
+  box.style.justifyContent = $('#jc').value;
+  box.style.alignItems = $('#ai').value;
+  box.style.flexWrap = $('#fw').value;
+  box.style.alignContent = $('#ac').value;
+  box.style.gap = $('#gap').value + 'px';
+  
+  box.innerHTML = items.map((item,i) => {
+    const bg = COLORS[i % COLORS.length];
+    return `<div class="flex-item ${i===selectedIdx?'selected':''}" data-idx="${i}" style="
+      background:${bg};
+      color:#fff;
+      flex-grow:${item.grow};
+      flex-shrink:${item.shrink};
+      flex-basis:${item.basis};
+      align-self:${item.alignSelf};
+      order:${item.order};
+    ">${i+1}</div>`;
+  }).join('');
+  
+  box.querySelectorAll('.flex-item').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedIdx = +el.dataset.idx;
+      render();
+      showItemControls();
+    });
+  });
+  
+  $('#item-count').textContent = items.length + ' items';
+  updateCSS();
+}
+
+function showItemControls() {
+  if (selectedIdx < 0 || selectedIdx >= items.length) { $('#item-ctrl').classList.remove('visible'); return; }
+  const item = items[selectedIdx];
+  $('#item-ctrl').classList.add('visible');
+  $('#item-label').textContent = `Item ${selectedIdx+1}`;
+  $('#ig').value = item.grow;
+  $('#is').value = item.shrink;
+  $('#ib').value = item.basis;
+  $('#ias').value = item.alignSelf;
+  $('#io').value = item.order;
+}
+
+function updateCSS() {
+  let css = `.container {\n  display: flex;\n  flex-direction: ${$('#dir').value};\n  justify-content: ${$('#jc').value};\n  align-items: ${$('#ai').value};\n  flex-wrap: ${$('#fw').value};`;
+  if ($('#ac').value !== 'stretch') css += `\n  align-content: ${$('#ac').value};`;
+  if (+$('#gap').value > 0) css += `\n  gap: ${$('#gap').value}px;`;
+  css += '\n}';
+  
+  const nonDefault = items.filter((item,i) => item.grow !== 0 || item.shrink !== 1 || item.basis !== 'auto' || item.alignSelf !== 'auto' || item.order !== 0);
+  if (nonDefault.length > 0) {
+    items.forEach((item,i) => {
+      if (item.grow === 0 && item.shrink === 1 && item.basis === 'auto' && item.alignSelf === 'auto' && item.order === 0) return;
+      css += `\n\n.item-${i+1} {\n  flex: ${item.grow} ${item.shrink} ${item.basis};`;
+      if (item.alignSelf !== 'auto') css += `\n  align-self: ${item.alignSelf};`;
+      if (item.order !== 0) css += `\n  order: ${item.order};`;
+      css += '\n}';
+    });
+  }
+  
+  $('#css-output').textContent = css;
+}
+
+// Container controls
+['dir','jc','ai','fw','ac','gap'].forEach(id => {
+  $(`#${id}`).addEventListener('input', render);
+});
+
+// Item controls
+['ig','is','ib','ias','io'].forEach(id => {
+  $(`#${id}`).addEventListener('input', e => {
+    if (selectedIdx < 0) return;
+    const map = {ig:'grow',is:'shrink',ib:'basis',ias:'alignSelf',io:'order'};
+    const val = id === 'ib' || id === 'ias' ? e.target.value : +e.target.value;
+    items[selectedIdx][map[id]] = val;
+    render();
+  });
+});
+
+$('#add-item').addEventListener('click', () => {
+  if (items.length >= 12) return;
+  items.push({grow:0,shrink:1,basis:'auto',alignSelf:'auto',order:0});
+  render();
+});
+
+$('#remove-item').addEventListener('click', () => {
+  if (items.length <= 1) return;
+  if (selectedIdx >= 0 && selectedIdx < items.length) {
+    items.splice(selectedIdx, 1);
+    selectedIdx = -1;
+    $('#item-ctrl').classList.remove('visible');
+  } else {
+    items.pop();
+  }
+  render();
+});
+
+$('#copy-btn').addEventListener('click', () => {
+  navigator.clipboard.writeText($('#css-output').textContent).then(() => {
+    $('#copy-btn').textContent = 'Copied!'; $('#copy-btn').classList.add('copied');
+    setTimeout(() => { $('#copy-btn').textContent = 'Copy CSS'; $('#copy-btn').classList.remove('copied'); }, 1200);
+  });
+});
+
+init();
+</script>
+</body>
+</html>
